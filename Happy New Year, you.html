@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, you</title>
+<meta name="claude:search" content="A playful romantic New Year greeting page: a warning with a runaway button, a silly boyfriend performance review, a love meter and a fireworks letter.">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#ff3d81;--card:#fff;--ink:#2b1055;--pop:#e6004c;--sun:#ffd23f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);font:500 17px/1.5 Nunito,sans-serif;color:var(--ink);display:grid;place-items:center;padding:16px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
+main{background:var(--card);border-radius:28px;padding:28px 22px;width:100%;max-width:420px;text-align:center;border:5px solid var(--sun)}
+h1{font:400 2rem/1.15 Chewy,cursive;margin:0 0 14px}
+button{font:800 1rem Nunito,sans-serif;border:0;border-radius:99px;padding:13px 24px;margin:6px;background:var(--pop);color:#fff;cursor:pointer}
+button.alt{background:var(--sun);color:var(--ink)}
+ul{list-style:none;padding:0;text-align:left}
+li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:2px dashed #ddd}
+li b{color:var(--pop);white-space:nowrap}
+.bar{height:26px;background:#eee;border-radius:99px;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:var(--pop);border-radius:99px;transition:width .2s}
+main{box-shadow:10px 10px 0 var(--ink);border-color:var(--ink);position:relative}
+.big{font-size:5rem;margin:0;animation:w .5s infinite alternate}
+@keyframes w{to{transform:rotate(14deg) scale(1.15)}}
+.shake{animation:s .4s 3}@keyframes s{25%{transform:translateX(-12px) rotate(-3deg)}75%{transform:translateX(12px) rotate(3deg)}}
+#arena{height:260px;position:relative;background:#ffe3ee;border-radius:18px;overflow:hidden}
+#h{position:absolute;left:40%;top:40%;font-size:3rem;background:none;padding:0;margin:0;transition:.25s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main id="m" aria-live="polite"></main>
+<script>
+// ===== EDIT THESE =====
+const NAME="Cutie";
+const FROM="Your favourite human";
+const LETTER="You made 2026 softer, louder and much funnier. Thank you for the laughs, the patience and for still liking me. In 2027 I want more of us.";
+const REVIEW=[["Replying on time","3/10"],["Sharing food","5/10"],["Saying “5 minutes” honestly","0/10"],["Giving hugs","10/10"],["Being cute","11/10"]];
+// ======================
+const m=document.getElementById('m');
+const show=h=>m.innerHTML=h;
+const $=i=>document.getElementById(i);
+function warn(){
+ show(`<p class="big">🚨</p><h1>${NAME}, you are under arrest!</h1><p>Charge: stealing one heart and refusing to return it.</p><button id="y">I’m guilty</button><button id="n" class="alt">Not guilty</button>`);
+ $('y').onclick=review;
+ const n=$('n');let k=0;
+ const run=e=>{e.preventDefault();k++;n.style.transform=`translate(${Math.random()*180-90}px,${Math.random()*160-80}px) rotate(${Math.random()*60-30}deg)`;n.textContent=['Liar!','Objection denied','Catch me','Just confess'][k%4];$('y').style.transform=`scale(${Math.min(1+k*.12,1.8)})`;m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')};
+ n.onpointerenter=n.onpointerdown=n.onclick=run;
+}
+function review(){
+ show(`<p class="big">👩‍⚖️</p><h1>The evidence against you</h1><ul>${REVIEW.map(r=>`<li>${r[0]}<b>${r[1]}</b></li>`).join('')}</ul><p>Judge (me): this is very serious. And very cute.</p><button id="b">Beg for bail</button>`);
+ $('b').onclick=game;
+}
+function game(){
+ show(`<h1>Bail test: catch my heart 5 times</h1><p id="t">0 / 5</p><div id="arena"><button id="h" aria-label="Catch the heart">💖</button></div>`);
+ let v=0;const h=$('h');
+ h.onclick=()=>{v++;if(v>=5)return wheel();$('t').textContent=v+' / 5. '+['Lucky.','Hmm, fast.','Show-off!','Last one!'][v-1];h.style.left=Math.random()*75+'%';h.style.top=Math.random()*70+'%';h.style.fontSize=(3-v*.3)+'rem'};
+}
+function wheel(){
+ show(`<p class="big" id="e">🎡</p><h1>Spin for your punishment</h1><p id="t">No escape.</p><button id="b">Spin</button>`);
+ const P=['Send 10 selfies, ugly ones included','Buy me dessert. Big one.','Say “you are always right” 3 times','Plan our next date','Give me a 5-minute head massage'];
+ const b=$('b');let done=false;
+ b.onclick=()=>{if(done)return finale();b.disabled=true;let i=0;const go=()=>{$('t').textContent=P[Math.floor(Math.random()*P.length)];if(++i<22)setTimeout(go,40+i*9);else{done=true;b.disabled=false;b.textContent='Accept sentence';fire(3)}};go()};
+}
+function finale(){
+ show(`<h1>Happy New Year 2027, ${NAME}!</h1><p id="l" style="min-height:8em"></p><p><b>${FROM}</b></p><p>Final sentence: annoy me all of 2027?</p><button id="a">Yes</button><button id="b" class="alt">Obviously yes</button>`);
+ let i=0;const l=document.getElementById('l');
+ const type=()=>{if(i<=LETTER.length&&l.isConnected){l.textContent=LETTER.slice(0,i++);setTimeout(type,35)}};type();
+ const yes=()=>{fire(8);m.querySelector('h1').textContent='Good choice. I love you!'};
+ document.getElementById('a').onclick=yes;document.getElementById('b').onclick=yes;fire(5);
+}
+const c=document.getElementById('c'),x=c.getContext('2d');let p=[],on=false;
+function fire(n){
+ c.width=innerWidth;c.height=innerHeight;
+ for(let j=0;j<n;j++){const a=Math.random()*c.width,b=Math.random()*c.height*.6,col=`hsl(${Math.random()*360} 100% 62%)`;
+  for(let i=0;i<50;i++){const r=Math.random()*6.3,s=Math.random()*5+1;p.push({x:a,y:b,u:Math.cos(r)*s,v:Math.sin(r)*s,t:70+j*6,col})}}
+ if(!on){on=true;draw()}
+}
+function draw(){
+ x.clearRect(0,0,c.width,c.height);
+ p=p.filter(q=>q.t-->0);
+ p.forEach(q=>{q.x+=q.u;q.y+=q.v;q.v+=.06;x.fillStyle=q.col;x.fillRect(q.x,q.y,4,4)});
+ if(p.length)requestAnimationFrame(draw);else on=false;
+}
+warn();
+</script>
+</body>
+</html>
